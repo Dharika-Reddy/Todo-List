@@ -1,0 +1,308 @@
+ {% load custom_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | To-Do App</title>
+  <style>
+    /* ----------- Base styles ----------- */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f9fafb, #e3f2fd);
+      margin: 0;
+      padding: 40px 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: auto;
+      background: white;
+      border-radius: 20px;
+      padding: 40px 50px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    h2 {
+      text-align: center;
+      color: #1976d2;
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+
+    h3 {
+      margin-top: 40px;
+      color: #333;
+      font-size: 22px;
+      border-bottom: 3px solid #1976d2;
+      display: inline-block;
+      padding-bottom: 4px;
+    }
+
+    /* ----------- Messages ----------- */
+    .message {
+      padding: 12px;
+      background-color: #d4edda;
+      color: #155724;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* ----------- Add Task Card ----------- */
+    .task-form-card {
+      background: linear-gradient(145deg, #ffffff, #f2f4f8);
+      padding: 25px 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transition: 0.3s;
+    }
+
+    .task-form-card:hover {
+      transform: translateY(-2px);
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    form input, form select {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      transition: border 0.3s;
+    }
+
+    form input:focus, form select:focus {
+      border-color: #1976d2;
+      outline: none;
+    }
+
+    form button {
+      grid-column: 1 / -1;
+      padding: 12px;
+      background-color: #1976d2;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    form button:hover {
+      background-color: #1565c0;
+      transform: scale(1.03);
+    }
+
+    /* ----------- Task List ----------- */
+    ul.tasks {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+
+    .task {
+      padding: 18px 20px;
+      margin-bottom: 15px;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      transition: 0.3s;
+      position: relative;
+    }
+
+    .task:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Priority visual styles */
+    .priority-High {
+      border-left: 6px solid #e53935;
+      background: #ffebee;
+    }
+    .priority-Medium {
+      border-left: 6px solid #ff9800;
+      background: #fff3e0;
+    }
+    .priority-Low {
+      border-left: 6px solid #ffeb3b;
+      background: #fffde7;
+    }
+
+    /* Completed and overdue tasks */
+    .completed {
+      background-color: #e0e0e0 !important;
+      text-decoration: line-through;
+      color: #777;
+    }
+
+    .overdue {
+      background-color: #ffe5e5 !important;
+    }
+
+    /* Task info */
+    .task strong {
+      font-size: 17px;
+      color: #222;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .priority-icon {
+      font-size: 18px;
+    }
+
+    .task small {
+      color: #555;
+      display: block;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+
+    /* Subtasks */
+    .subtasks {
+      margin-top: 10px;
+      padding-left: 22px;
+      list-style: disc;
+      font-size: 14px;
+      color: #333;
+    }
+
+    /* Actions */
+    .actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .actions button {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: 0.3s;
+    }
+
+    .done-btn {
+      background-color: #4caf50;
+      color: white;
+    }
+
+    .done-btn:hover {
+      background-color: #43a047;
+      transform: scale(1.05);
+    }
+
+    .delete-btn {
+      background-color: #f44336;
+      color: white;
+    }
+
+    .delete-btn:hover {
+      background-color: #e53935;
+      transform: scale(1.05);
+    }
+
+    /* ----------- Logout ----------- */
+    .logout {
+      display: block;
+      width: fit-content;
+      margin: 40px auto 0;
+      padding: 12px 22px;
+      border-radius: 10px;
+      background-color: #1976d2;
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      transition: 0.3s;
+    }
+
+    .logout:hover {
+      background-color: #1565c0;
+      transform: scale(1.05);
+    }
+
+    /* ----------- Responsive ----------- */
+    @media (max-width: 650px) {
+      form {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 30px 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Welcome, {{ request.user.username }} 👋</h2>
+
+    {% for message in messages %}
+      <div class="message">{{ message }}</div>
+    {% endfor %}
+
+    <!-- Add Task -->
+    <div class="task-form-card">
+      <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">➕ Add Task</button>
+      </form>
+    </div>
+
+    <h3>Your Tasks</h3>
+    <ul class="tasks">
+      {% for task in tasks %}
+        <li class="task priority-{{ task.priority }} {% if task.completed %}completed{% endif %} {% if task.is_overdue %}overdue{% endif %}">
+          <strong>
+            {% if task.priority == "High" %}{% elif task.priority == "Medium" %}{% else %}{% endif %}
+            {{ task.title }}
+          </strong>
+          <small>
+            {% if task.due_date %}📅 Due: {{ task.due_date }}{% endif %}
+            | Priority: {{ task.priority }}
+            {% if task.recurrence != 'None' %}| 🔁 Recurs: {{ task.recurrence }}{% endif %}
+          </small>
+
+          {% if task.subtasks %}
+            <ul class="subtasks">
+              {% for subtask in task.subtasks|split_by:"," %}
+                <li>{{ subtask }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          <div class="actions">
+            <form method="POST" action="{% url 'toggle_task' task.id %}" style="display:inline;">
+              {% csrf_token %}
+              <button class="done-btn">{% if task.completed %}↩ Undo{% else %}✔ Done{% endif %}</button>
+            </form>
+            <form method="POST" action="{% url 'delete_task' task.id %}" style="display:inline;">
+              {% csrf_token %}
+              <button class="delete-btn">🗑 Delete</button>
+            </form>
+          </div>
+        </li>
+      {% empty %}
+        <li>No tasks added yet. ✨</li>
+      {% endfor %}
+    </ul>
+
+    <a class="logout" href="{% url 'logout' %}"> Logout</a>
+  </div>
+</body>
+</html> 
+
+
